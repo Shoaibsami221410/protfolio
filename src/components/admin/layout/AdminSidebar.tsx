@@ -36,6 +36,7 @@ const sidebarGroups = [
     items: [
       { name: "Homepage", href: "/admin/homepage", icon: Home },
       { name: "About", href: "/admin/about", icon: User },
+      { name: "Projects", href: "/admin/projects", icon: FolderGit2 },
       { name: "Skills", href: "/admin/skills", icon: Code },
       { name: "Experience", href: "/admin/experience", icon: Briefcase },
       { name: "Education", href: "/admin/education", icon: GraduationCap },

@@ -7,13 +7,21 @@ const getSkillInitial = (skill: string) => {
   return skill.substring(0, 2).toUpperCase();
 };
 
-export function FiberSkills() {
+export function FiberSkills({ skills = [] }: { skills?: { name: string }[] }) {
+  // Extract just the skill names from the DB objects, or fallback to an empty array
+  const allSkillNames = skills.map(s => s.name);
+  
+  // Distribute skills evenly across 3 orbits (inner, middle, outer)
+  const third = Math.ceil(allSkillNames.length / 3) || 5;
+  const innerSkills = allSkillNames.slice(0, third);
+  const middleSkills = allSkillNames.slice(third, third * 2);
+  const outerSkills = allSkillNames.slice(third * 2);
+
   // Planetary Orbits Configuration
-  // sizeClass determines the diameter of the orbit ring relative to the container
   const orbits = [
-    { sizeClass: "w-[40%] h-[40%]", duration: 25, reverse: false, skills: ["Python", "Pandas", "NumPy", "HTML5", "CSS3"] },
-    { sizeClass: "w-[70%] h-[70%]", duration: 35, reverse: true, skills: ["Frontend Design", "Canva", "Adobe Lightroom", "Microsoft Office", "Management Skills"] },
-    { sizeClass: "w-[100%] h-[100%]", duration: 45, reverse: false, skills: ["React", "Next.js", "Tailwind CSS", "OpenCV", "Supabase"] },
+    { sizeClass: "w-[40%] h-[40%]", duration: 25, reverse: false, skills: innerSkills.length > 0 ? innerSkills : ["No Skills"] },
+    { sizeClass: "w-[70%] h-[70%]", duration: 35, reverse: true, skills: middleSkills.length > 0 ? middleSkills : ["No Skills"] },
+    { sizeClass: "w-[100%] h-[100%]", duration: 45, reverse: false, skills: outerSkills.length > 0 ? outerSkills : ["No Skills"] },
   ];
 
   return (

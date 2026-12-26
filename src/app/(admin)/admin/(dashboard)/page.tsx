@@ -22,15 +22,26 @@ export default async function AdminDashboardPage() {
     redirect("/admin/login");
   }
 
-  // In Phase 5, we mock the stats until the DB is fully populated
-  // Future phases will fetch this dynamically from Supabase
+  // Fetch real stats from the database
+  const [
+    { count: totalProjects },
+    { count: publishedProjects },
+    { count: totalSkills },
+    { count: totalExperience }
+  ] = await Promise.all([
+    supabase.from('projects').select('*', { count: 'exact', head: true }),
+    supabase.from('projects').select('*', { count: 'exact', head: true }).eq('status', 'published'),
+    supabase.from('skills').select('*', { count: 'exact', head: true }),
+    supabase.from('experience').select('*', { count: 'exact', head: true })
+  ]);
+
   const stats = [
-    { title: "Total Projects", value: "12", icon: FolderGit2, desc: "3 in draft" },
-    { title: "Published", value: "9", icon: Eye, desc: "Visible to public" },
-    { title: "Skills", value: "24", icon: Code, desc: "Across 4 categories" },
-    { title: "Media Files", value: "142", icon: ImageIcon, desc: "Images & Documents" },
-    { title: "Experience", value: "4", icon: FileText, desc: "Career timeline entries" },
-    { title: "Unread Messages", value: "2", icon: MessageSquare, desc: "From contact form" },
+    { title: "Total Projects", value: totalProjects || 0, icon: FolderGit2, desc: "All projects" },
+    { title: "Published", value: publishedProjects || 0, icon: Eye, desc: "Visible to public" },
+    { title: "Skills", value: totalSkills || 0, icon: Code, desc: "In your stack" },
+    { title: "Experience", value: totalExperience || 0, icon: FileText, desc: "Career entries" },
+    { title: "Media Files", value: 0, icon: ImageIcon, desc: "Coming in next phase" },
+    { title: "Unread Messages", value: 0, icon: MessageSquare, desc: "Coming in next phase" },
   ];
 
   return (

@@ -48,7 +48,7 @@ export function HomepageForm({ initialData }: { initialData: any }) {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 pb-12">
       
       {/* Save Bar (Sticky) */}
-      <div className="sticky top-16 z-20 flex items-center justify-between p-4 -mx-4 md:-mx-8 mb-8 bg-card/80 backdrop-blur-md border-b border-white/10 shadow-xl">
+      <div className="sticky -top-4 md:-top-8 z-20 flex items-center justify-between p-4 -mx-4 md:-mx-8 mb-8 bg-[#0a0510]/95 backdrop-blur-md border-b border-white/10 shadow-xl">
         <div>
           <h2 className="text-lg font-medium text-white">Homepage Content</h2>
           {isDirty && <p className="text-sm text-amber-400">You have unsaved changes</p>}

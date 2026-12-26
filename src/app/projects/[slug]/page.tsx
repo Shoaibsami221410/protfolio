@@ -1,15 +1,10 @@
-import { projects } from "@/lib/data/projects";
+import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Terminal, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
-
-export async function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug,
-  }));
-}
+import ReactMarkdown from "react-markdown";
 
 export async function generateMetadata({
   params,
@@ -17,13 +12,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("slug", slug)
+    .single();
 
   if (!project) return { title: "Project Not Found" };
 
   return {
     title: `${project.title} | Shoaib Sami`,
-    description: project.shortDescription,
+    description: project.short_description,
   };
 }
 
@@ -33,7 +33,12 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const supabase = await createClient();
+  const { data: project } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("slug", slug)
+    .single();
 
   if (!project) notFound();
 
@@ -61,13 +66,13 @@ export default async function ProjectPage({
             {project.title}
           </h1>
           <p className="text-xl text-muted font-light leading-relaxed">
-            {project.description}
+            {project.short_description}
           </p>
 
           <div className="flex flex-wrap gap-4 mt-8">
-            {project.github && (
+            {project.github_url && (
               <a
-                href={project.github}
+                href={project.github_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 text-sm hover:bg-white/5 transition-colors"
@@ -76,9 +81,9 @@ export default async function ProjectPage({
                 View Source
               </a>
             )}
-            {project.liveUrl && (
+            {project.live_url && (
               <a
-                href={project.liveUrl}
+                href={project.live_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-black text-sm font-medium hover:bg-gray-200 transition-colors"
@@ -92,15 +97,15 @@ export default async function ProjectPage({
 
         {/* Hero Preview */}
         <div className="relative rounded-2xl overflow-hidden bg-card border border-white/5 aspect-video mb-24 flex items-center justify-center bg-[#0a0510] shadow-2xl">
-          {project.iframeUrl ? (
+          {project.iframe_url ? (
             <iframe 
-              src={project.iframeUrl} 
+              src={project.iframe_url} 
               className="w-full h-full border-0" 
               title={project.title}
             />
-          ) : project.image ? (
+          ) : project.cover_image_id ? (
             <Image
-              src={project.image}
+              src={project.cover_image_id}
               alt={project.title}
               fill
               className="object-cover"
@@ -121,6 +126,15 @@ export default async function ProjectPage({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           <div className="md:col-span-2 space-y-16">
             
+            {project.description && (
+              <section>
+                <h2 className="text-2xl font-medium mb-4 text-white">Overview</h2>
+                <div className="prose prose-invert prose-p:text-muted prose-p:font-light prose-p:leading-relaxed prose-a:text-primary prose-headings:text-white max-w-none whitespace-pre-wrap">
+                  <ReactMarkdown>{project.description}</ReactMarkdown>
+                </div>
+              </section>
+            )}
+
             {project.problem && (
               <section>
                 <h2 className="text-2xl font-medium mb-4 text-white">The Problem</h2>
@@ -154,7 +168,7 @@ export default async function ProjectPage({
               <section>
                 <h2 className="text-2xl font-medium mb-4 text-white">Key Capabilities</h2>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {project.features.map((feature, i) => (
+                  {project.features.map((feature: string, i: number) => (
                     <li key={i} className="flex items-start gap-3">
                       <span className="text-primary mt-1">✦</span>
                       <span className="text-muted font-light leading-relaxed">{feature}</span>
@@ -188,7 +202,7 @@ export default async function ProjectPage({
             <div className="p-6 rounded-2xl bg-card border border-white/5">
               <h3 className="text-sm font-mono text-muted mb-4">TECHNOLOGIES</h3>
               <div className="flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
+                {(project.technologies || []).map((tech: string) => (
                   <span
                     key={tech}
                     className="px-2 py-1 rounded bg-white/5 text-xs font-mono text-muted/80"

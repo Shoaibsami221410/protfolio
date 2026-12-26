@@ -39,6 +39,11 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <script
+          src="http://localhost:3000/widget.js"
+          data-website-key="wa_live_05e93d65bc15f929c20ddd0186227c60"
+          defer
+        ></script>
       </body>
     </html>
   );

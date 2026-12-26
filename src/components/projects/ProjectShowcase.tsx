@@ -1,12 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { projects } from "@/lib/data/projects";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 
-export function ProjectShowcase() {
+export function ProjectShowcase({ projects }: { projects: any[] }) {
   const featuredProjects = projects.filter((p) => p.featured);
 
   return (
@@ -63,12 +62,12 @@ export function ProjectShowcase() {
                       </h3>
                       
                       <p className="text-muted/90 font-light leading-relaxed mb-8 text-base md:text-lg">
-                        {project.description}
+                        {project.short_description || project.description}
                       </p>
 
                       {project.features && (
                         <ul className="space-y-3 mb-8">
-                          {project.features.slice(0, 3).map((feature, i) => (
+                          {project.features.slice(0, 3).map((feature: string, i: number) => (
                             <li key={i} className="flex items-start gap-3 text-sm text-muted/90">
                               <span className="text-primary mt-1">✦</span>
                               <span>{feature}</span>
@@ -78,7 +77,7 @@ export function ProjectShowcase() {
                       )}
                       
                       <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
-                        {project.technologies.slice(0, 4).map((tech) => (
+                        {(project.technologies || []).slice(0, 4).map((tech: string) => (
                           <span
                             key={tech}
                             className="text-xs font-mono text-primary/80 bg-primary/10 px-3 py-1 rounded-full"
@@ -121,16 +120,16 @@ export function ProjectShowcase() {
                     <div className="relative rounded-2xl overflow-hidden bg-[#0a0510] border border-white/10 aspect-[4/3] flex items-center justify-center shadow-2xl group-hover:shadow-[0_0_40px_rgba(168,85,247,0.3)] transition-all duration-700 group-hover:-translate-y-1">
                       <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent z-10 pointer-events-none" />
                       
-                      {project.iframeUrl ? (
+                      {project.iframe_url ? (
                         <iframe 
-                          src={project.iframeUrl} 
+                          src={project.iframe_url} 
                           className="w-full h-full border-0 pointer-events-none scale-[1.02] group-hover:scale-105 transition-transform duration-700 object-cover" 
                           tabIndex={-1} 
                           scrolling="no" 
                         />
-                      ) : project.image ? (
+                      ) : project.cover_image_id ? (
                         <Image
-                          src={project.image}
+                          src={project.cover_image_id}
                           alt={project.title}
                           fill
                           className="object-cover transition-transform duration-700 group-hover:scale-105"
