@@ -40,8 +40,8 @@ export default function RootLayout({
         </main>
         <Footer />
         <script
-          src="http://localhost:3000/widget.js"
-          data-website-key="wa_live_05e93d65bc15f929c20ddd0186227c60"
+          src="https://webassistai.netlify.app/widget.js"
+          data-website-key="wa_live_0bee9bd991c64605fa4760fa3797ab46"
           defer
         ></script>
       </body>
